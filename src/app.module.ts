@@ -25,20 +25,27 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ]),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: config.get<number>('DB_PORT', 5432),
-        username: config.get<string>('DB_USERNAME', 'postgres'),
-        password: config.get<string>('DB_PASSWORD', 'postgres'),
-        database: config.get<string>('DB_NAME', 'catalogo_comercial'),
-        autoLoadEntities: true,
-        synchronize: config.get<string>('DB_SYNCHRONIZE', 'false') === 'true',
-        ssl:
-          config.get<string>('DB_SSL', 'false') === 'true'
-            ? { rejectUnauthorized: false }
-            : false,
-      }),
+      useFactory: (config: ConfigService) => {
+        const databaseUrl = config.get<string>('DATABASE_URL');
+        return {
+          type: 'postgres',
+          ...(databaseUrl
+            ? { url: databaseUrl }
+            : {
+                host: config.get<string>('DB_HOST', 'localhost'),
+                port: config.get<number>('DB_PORT', 5432),
+                username: config.get<string>('DB_USERNAME', 'postgres'),
+                password: config.get<string>('DB_PASSWORD', 'postgres'),
+                database: config.get<string>('DB_NAME', 'catalogo_comercial'),
+              }),
+          autoLoadEntities: true,
+          synchronize: config.get<string>('DB_SYNCHRONIZE', 'false') === 'true',
+          ssl:
+            config.get<string>('DB_SSL', 'false') === 'true'
+              ? { rejectUnauthorized: false }
+              : false,
+        };
+      },
     }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
