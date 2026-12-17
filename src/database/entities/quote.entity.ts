@@ -3,11 +3,14 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import type { QuoteItem } from './quote-item.entity.js';
+import type { User } from './user.entity.js';
 
 export enum QuoteStatus {
   NEW = 'NEW',
@@ -25,6 +28,14 @@ export class Quote {
   @Index({ unique: true })
   @Column({ name: 'reference_code', type: 'varchar', length: 50, unique: true })
   referenceCode!: string;
+
+  @Index()
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId!: string | null;
+
+  @ManyToOne('User', { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'user_id' })
+  user!: User | null;
 
   @Column({ name: 'customer_name', type: 'varchar', length: 150 })
   customerName!: string;

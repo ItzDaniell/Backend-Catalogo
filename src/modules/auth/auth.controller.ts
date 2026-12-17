@@ -1,9 +1,20 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService, type AuthTokensResponse } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import type { GoogleProfilePayload } from './strategies/google.strategy.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -23,6 +34,22 @@ export class AuthController {
   @ApiOperation({ summary: 'Renovar access token' })
   refresh(@Body() dto: RefreshTokenDto): Promise<AuthTokensResponse> {
     return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({ summary: 'Iniciar autenticación con Google OAuth2' })
+  googleAuth(): void {
+    // Passport redirige automáticamente a Google
+  }
+
+  @Get('google/callback')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({ summary: 'Callback de Google OAuth2' })
+  googleAuthCallback(
+    @Req() req: { user: GoogleProfilePayload },
+  ): Promise<AuthTokensResponse> {
+    return this.authService.loginWithGoogle(req.user);
   }
 
   @Post('logout')

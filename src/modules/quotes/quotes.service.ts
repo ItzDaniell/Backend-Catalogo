@@ -22,10 +22,15 @@ export class QuotesService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    @InjectRepository(Quote)
+    private readonly quoteRepository: Repository<Quote>,
     private readonly dataSource: DataSource,
   ) {}
 
-  async createPublicQuote(dto: CreateQuoteDto): Promise<CreateQuoteResponse> {
+  async createPublicQuote(
+    dto: CreateQuoteDto,
+    userId?: string,
+  ): Promise<CreateQuoteResponse> {
     const email = dto.customerEmail?.trim() || null;
     const phone = dto.customerPhone?.trim() || null;
 
@@ -60,6 +65,7 @@ export class QuotesService {
 
       const quote = quoteRepo.create({
         referenceCode,
+        userId: userId ?? null,
         customerName: dto.customerName.trim(),
         customerEmail: email,
         customerPhone: phone,
@@ -90,6 +96,14 @@ export class QuotesService {
       status: savedQuote.status,
       createdAt: savedQuote.createdAt,
     };
+  }
+
+  async findMyQuotes(userId: string): Promise<Quote[]> {
+    return this.quoteRepository.find({
+      where: { userId },
+      relations: { items: true },
+      order: { createdAt: 'DESC' },
+    });
   }
 
   private generateReferenceCode(): string {

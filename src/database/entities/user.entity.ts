@@ -11,6 +11,7 @@ import {
 export enum UserRole {
   OWNER = 'OWNER',
   ADMIN = 'ADMIN',
+  CUSTOMER = 'CUSTOMER',
 }
 
 export enum UserStatus {
@@ -30,8 +31,23 @@ export class User {
   @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;
 
-  @Column({ name: 'password_hash', type: 'varchar', length: 255 })
-  passwordHash!: string;
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  passwordHash!: string | null;
+
+  @Index({ unique: true })
+  @Column({
+    name: 'google_id',
+    type: 'varchar',
+    length: 255,
+    unique: true,
+    nullable: true,
+  })
+  googleId!: string | null;
 
   @Column({
     type: 'enum',

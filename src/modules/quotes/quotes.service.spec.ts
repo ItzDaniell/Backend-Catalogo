@@ -5,6 +5,8 @@ import {
   Product,
   ProductStatus,
 } from '../../database/entities/product.entity.js';
+import type { Quote } from '../../database/entities/quote.entity.js';
+
 import { QuotesService } from './quotes.service.js';
 
 describe('QuotesService', () => {
@@ -44,7 +46,8 @@ describe('QuotesService', () => {
 
   it('should throw BadRequestException when neither email nor phone is provided', async () => {
     const { productRepo, dataSource } = createMocks();
-    const service = new QuotesService(productRepo, dataSource);
+    const quoteRepo = {} as unknown as Repository<Quote>;
+    const service = new QuotesService(productRepo, quoteRepo, dataSource);
 
     await expect(
       service.createPublicQuote({
@@ -58,7 +61,8 @@ describe('QuotesService', () => {
     const { productRepo, dataSource } = createMocks();
     vi.mocked(productRepo.find).mockResolvedValueOnce([]);
 
-    const service = new QuotesService(productRepo, dataSource);
+    const quoteRepo = {} as unknown as Repository<Quote>;
+    const service = new QuotesService(productRepo, quoteRepo, dataSource);
 
     await expect(
       service.createPublicQuote({
@@ -80,7 +84,8 @@ describe('QuotesService', () => {
       } as Product,
     ]);
 
-    const service = new QuotesService(productRepo, dataSource);
+    const quoteRepo = {} as unknown as Repository<Quote>;
+    const service = new QuotesService(productRepo, quoteRepo, dataSource);
     const result = await service.createPublicQuote({
       customerName: 'Juan Pérez',
       customerPhone: '+51999888777',
