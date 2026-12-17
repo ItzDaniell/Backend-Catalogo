@@ -9,6 +9,8 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { BrandsModule } from './modules/brands/brands.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { QuotesModule } from './modules/quotes/quotes.module.js';
+import { StoreModule } from './modules/store/store.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -59,6 +61,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BrandsModule,
     CategoriesModule,
     ProductsModule,
+    StoreModule,
+    QuotesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
